@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Cafe Management</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #f4f4f9; display: flex; justify-content: center; padding-top: 50px; min-height: 100vh; margin: 0; }
+        .container { background-color: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); width: 500px; }
+        h2 { text-align: center; color: #333; }
+        .btn { display: block; width: 100%; padding: 12px; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; margin-top: 10px; text-align: center; text-decoration: none; box-sizing: border-box; }
+        .btn-green { background-color: #28a745; color: white; } 
+        .btn-blue { background-color: #007bff; color: white; }   
+        .btn-orange { background-color: #fd7e14; color: white; } 
+        .btn-grey { background-color: #6c757d; color: white; }   
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 14px; }
+        th { background-color: #007bff; color: white; padding: 8px; text-align: left; }
+        td { padding: 8px; border-bottom: 1px solid #ddd; }
+        .menu-item { display: flex; justify-content: space-between; margin-bottom: 5px; padding: 5px; background: #fff8e1; border-radius: 4px; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        {% if mode == 'form' %}
+            <h2>🍔 Cafe Order System</h2>
+            
+            <form action="/submit" method="POST">
+                <p><strong>Customer Name:</strong> <input type="text" name="customer_name" style="width: 100%; padding: 8px;" required></p>
+                <p><strong>Phone (10 digits):</strong> <input type="text" name="customer_phone" style="width: 100%; padding: 8px;" required></p>
+                
+                <p><strong>Menu:</strong></p>
+                <div style="max-height: 200px; overflow-y: auto;">
+                    {% for item, price in menu.items() %}
+                    <div class="menu-item">
+                        <label><input type="checkbox" name="items" value="{{ item }}"> {{ item }}</label>
+                        <span>₹{{ price }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <button type="submit" class="btn btn-green">✅ Place Order</button>
+            </form>
+
+            <hr style="margin: 25px 0;">
+            
+            <p style="text-align: center; color: #888;">Admin Options</p>
+            <div style="display: flex; gap: 10px;">
+                <a href="/view" class="btn btn-blue">👀 View Database</a>
+                <a href="/download" class="btn btn-orange">📥 Download CSV</a>
+            </div>
+
+        {% elif mode == 'data' %}
+            <h2>📊 Live Database</h2>
+            
+            <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+                <a href="/" class="btn btn-grey">⬅ Back to Order Form</a>
+                <a href="/download" class="btn btn-orange">📥 Download CSV</a>
+            </div>
+
+            {% if orders %}
+                <div style="overflow-x: auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Bill</th>
+                                <th>Items</th>
+                                <th>Time</th>
+                                <th>Action</th> 
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in orders %}
+                            <tr>
+                                <td>{{ order['Name'] }}</td>
+                                <td style="font-weight: bold;">₹{{ order['Bill'] }}</td>
+                                <td>{{ order['Order'] }}</td>
+                                <td style="font-size: 12px; color: #666;">{{ order['Order Time'] }}</td>
+                                <td>
+                                    <a href="/delete/{{ order.id }}" 
+                                       style="background-color: #dc3545; color: white; padding: 5px 10px; text-decoration: none; border-radius: 4px; font-size: 12px;"
+                                       onclick="return confirm('Are you sure you want to delete this order?');">
+                                       🗑️ Delete
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p style="text-align: center; margin-top: 20px;">No orders found.</p>
+            {% endif %}
+            
+        {% endif %} </div>
+
+</body>
+</html>
